@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家計まるごと改善診断ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', 'Inter', sans-serif;
+        }
+        .card {
+            transition: all 0.3s ease;
+            border-left-width: 4px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* カテゴリごとの色分け */
+        .card-family { border-color: #f87171; } /* red-400 */
+        .card-housing { border-color: #3b82f6; } /* blue-500 */
+        .card-work { border-color: #10b981; } /* emerald-500 */
+        .card-life { border-color: #f97316; } /* orange-500 */
+        .card-region { border-color: #8b5cf6; } /* violet-500 */
+        .card-tax { border-color: #6366f1; } /* indigo-500 */
+        .card-savings { border-color: #ec4899; } /* pink-500 */
+        .card-side-hustle { border-color: #f59e0b; } /* amber-500 */
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">家計まるごと改善診断ツール</h1>
+            <p class="mt-2 text-gray-600">あなたの状況に合わせた補助金・節税・貯蓄・副業のプランを提案します。</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- 入力フォームエリア -->
+            <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg h-fit">
+                <h2 class="text-xl font-bold mb-6 border-b pb-3 text-gray-800">あなたの情報を入力</h2>
+                <form id="profileForm" class="space-y-6">
+                    <div>
+                        <label for="income" class="block text-sm font-medium text-gray-700 mb-1">世帯年収 (万円)</label>
+                        <input type="number" id="income" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="例: 500">
+                    </div>
+                    <div>
+                        <label for="region" class="block text-sm font-medium text-gray-700 mb-1">お住まいの都道府県</label>
+                        <select id="region" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <option value="">選択してください</option>
+                            <option value="北海道">北海道</option><option value="青森県">青森県</option><option value="岩手県">岩手県</option><option value="宮城県">宮城県</option><option value="秋田県">秋田県</option><option value="山形県">山形県</option><option value="福島県">福島県</option><option value="茨城県">茨城県</option><option value="栃木県">栃木県</option><option value="群馬県">群馬県</option><option value="埼玉県">埼玉県</option><option value="千葉県">千葉県</option><option value="東京都">東京都</option><option value="神奈川県">神奈川県</option><option value="新潟県">新潟県</option><option value="富山県">富山県</option><option value="石川県">石川県</option><option value="福井県">福井県</option><option value="山梨県">山梨県</option><option value="長野県">長野県</option><option value="岐阜県">岐阜県</option><option value="静岡県">静岡県</option><option value="愛知県">愛知県</option><option value="三重県">三重県</option><option value="滋賀県">滋賀県</option><option value="京都府">京都府</option><option value="大阪府">大阪府</option><option value="兵庫県">兵庫県</option><option value="奈良県">奈良県</option><option value="和歌山県">和歌山県</option><option value="鳥取県">鳥取県</option><option value="島根県">島根県</option><option value="岡山県">岡山県</option><option value="広島県">広島県</option><option value="山口県">山口県</option><option value="徳島県">徳島県</option><option value="香川県">香川県</option><option value="愛媛県">愛媛県</option><option value="高知県">高知県</option><option value="福岡県">福岡県</option><option value="佐賀県">佐賀県</option><option value="長崎県">長崎県</option><option value="熊本県">熊本県</option><option value="大分県">大分県</option><option value="宮崎県">宮崎県</option><option value="鹿児島県">鹿児島県</option><option value="沖縄県">沖縄県</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="age" class="block text-sm font-medium text-gray-700 mb-1">あなたの年齢</label>
+                        <input type="number" id="age" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="例: 35">
+                    </div>
+                    <fieldset class="space-y-3 pt-2">
+                        <legend class="text-sm font-medium text-gray-700">家族構成</legend>
+                        <div class="flex items-center">
+                            <input id="spouse" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <label for="spouse" class="ml-3 block text-sm text-gray-900">配偶者あり</label>
+                        </div>
+                        <div>
+                           <label for="childrenCount" class="block text-sm font-medium text-gray-700 mb-1">子供の人数 (18歳以下)</label>
+                           <input type="number" id="childrenCount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="例: 2">
+                        </div>
+                    </fieldset>
+                     <fieldset class="space-y-3 pt-2">
+                        <legend class="text-sm font-medium text-gray-700">住まい</legend>
+                        <div class="flex items-center">
+                            <input id="housingLoan" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <label for="housingLoan" class="ml-3 block text-sm text-gray-900">住宅ローンあり (新築・購入・リフォーム)</label>
+                        </div>
+                    </fieldset>
+                    <button type="button" id="submitButton" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        診断する
+                    </button>
+                </form>
+            </div>
+
+            <!-- 結果表示エリア -->
+            <div class="lg:col-span-2">
+                <div id="results-container" class="space-y-12">
+                    <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-md" role="alert">
+                      <p class="font-bold">診断へようこそ！</p>
+                      <p>左のフォームにあなたの情報を入力して「診断する」ボタンを押してください。</p>
+                    </div>
+                </div>
+                 <div class="mt-8 p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-md">
+                    <h4 class="font-bold">【免責事項】</h4>
+                    <p class="text-sm">本診断は簡易的なシミュレーションです。表示される情報は一般的な内容であり、受給や効果を保証するものではありません。正確な情報や申請条件については、必ずお住まいの自治体や各省庁、専門家の公式情報をご確認ください。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- データ定義 ---
+        const subsidies = [
+            { id: 'jidou_teate', name: '児童手当', category: 'family', maxAmount: 180000, description: '中学校卒業までの児童を養育している方に支給されます。所得制限は撤廃され、高校生年代まで延長、第3子以降は増額される予定です。', link: 'https://www.cfa.go.jp/policies/jidou-teate/', isApplicable: (p) => p.childrenCount > 0 },
+            { id: 'koutou_gakkou_shien', name: '高等学校等就学支援金', category: 'family', maxAmount: 118800, description: '高校生のいる世帯の授業料を支援する制度です。世帯年収約910万円未満の世帯が対象となります。', link: 'https://www.mext.go.jp/a_menu/shotou/mushouka/index.htm', isApplicable: (p) => p.childrenCount > 0 && p.income < 910 },
+            { id: 'jutaku_loan_genzei', name: '住宅ローン減税（控除）', category: 'housing', maxAmount: 315000, description: '住宅ローンを利用して住宅を新築、購入、リフォームした場合に、年末のローン残高の0.7%が所得税などから最大13年間控除されます。', link: 'https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk4_000017.html', isApplicable: (p) => p.housingLoan && p.income < 2000 },
+            { id: 'kosodate_eco_home', name: '子育てエコホーム支援事業', category: 'housing', maxAmount: 1000000, description: '子育て世帯や若者夫婦世帯が、高い省エネ性能を持つ住宅を新築・購入・リフォームする際に補助が受けられます。', link: 'https://kosodate-ecohome.mlit.go.jp/', isApplicable: (p) => p.housingLoan && ((p.childrenCount > 0) || (p.spouse && p.age < 40)) },
+            { id: 'kekkon_shien', name: '結婚新生活支援事業', category: 'life', maxAmount: 600000, description: '結婚に伴う新居の家賃や引越費用などを自治体が補助する制度です。多くの場合、夫婦共に39歳以下、世帯年収約500万円未満などの条件があります。', link: 'https://www.cfa.go.jp/policies/shoushika/kekkon-shien/', isApplicable: (p) => p.spouse && p.age < 40 && p.income < 500 },
+            { id: 'ijyu_shienkin', name: '移住支援金', category: 'region', maxAmount: 1000000, description: '東京圏から地方へ移住し、特定の条件（就業など）を満たす場合に支給されます。単身で最大60万円、世帯で最大100万円が目安です。', link: 'https://www.chisou.go.jp/sousei/ijyu_shienkin.html', isApplicable: (p) => p.region && !['東京都', '埼玉県', '千葉県', '神奈川県'].includes(p.region) },
+            { id: 'kyoiku_kunren', name: '教育訓練給付金', category: 'work', maxAmount: 200000, description: '働く方のスキルアップやキャリア形成を支援するため、厚生労働大臣が指定する教育訓練講座を受講・修了した場合に、費用の一部が支給されます。', link: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/kyouiku.html', isApplicable: (p) => p.age >= 18 }
+        ];
+
+        const taxSavingTips = [
+            { id: 'ideco', name: 'iDeCo (個人型確定拠出年金)', category: 'tax', description: '掛金が全額所得控除の対象となり、所得税・住民税を節税できます。老後資金を準備しながら税金を抑えられる強力な制度です。', link: 'https://www.ideco-koushiki.jp/', isApplicable: (p) => p.age < 65 },
+            { id: 'nisa', name: '新NISA (少額投資非課税制度)', category: 'tax', description: 'NISA口座内での投資で得た利益（配当金、分配金、譲渡益）が非課税になります。年間投資枠は最大360万円、生涯非課税保有限度額は1,800万円です。', link: 'https://www.fsa.go.jp/policy/nisa2/index.html', isApplicable: (p) => p.age >= 18 },
+            { id: 'furusato', name: 'ふるさと納税', category: 'tax', description: '応援したい自治体に寄付ができる制度。寄付額のうち2,000円を超える部分について、所得税の還付や住民税の控除が受けられます。返礼品も魅力です。', link: 'https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/furusato/mechanism/deduction.html', isApplicable: (p) => p.income > 0 },
+            { id: 'dependent_deduction', name: '扶養控除の見直し', category: 'tax', description: '配偶者や16歳以上の子ども、親族を扶養している場合、所得控除が受けられます。共働きの場合は、どちらの扶養にするかで節税額が変わることもあります。', link: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm', isApplicable: (p) => p.spouse || p.childrenCount > 0 },
+        ];
+
+        const savingTips = [
+            { id: 'pay_first', name: '先取り貯蓄を仕組み化する', category: 'savings', description: '給料が入ったらすぐに、一定額を別の貯蓄用口座に自動で移す設定をしましょう。手元にあると使ってしまうのを防ぎ、着実に資産を増やせます。', isApplicable: (p) => true },
+            { id: 'review_costs', name: '固定費を見直す', category: 'savings', description: 'スマホの料金プラン、保険、サブスクリプションなど、毎月自動で引き落とされる「固定費」は一度見直すと効果がずっと続きます。', isApplicable: (p) => true },
+            { id: 'cashless', name: 'キャッシュレス決済と家計簿アプリ連携', category: 'savings', description: 'キャッシュレス決済をメインにすると、家計簿アプリと連携して支出を自動で記録できます。お金の流れを把握することが貯蓄の第一歩です。', isApplicable: (p) => true },
+            { id: 'education_plan', name: '教育資金の計画を立てる', category: 'savings', description: '子どもの進学には大きなお金がかかります。ジュニアNISAの活用や学資保険などを検討し、早いうちから計画的に準備を始めましょう。', isApplicable: (p) => p.childrenCount > 0 },
+            { id: 'mortgage_review', name: '住宅ローンの借り換えを検討する', category: 'savings', description: '現在の金利が、ローン契約時よりも大幅に低い場合、借り換えによって総返済額や月々の支払いを減らせる可能性があります。', isApplicable: (p) => p.housingLoan },
+        ];
+        
+        const sideHustleTips = [
+            { id: 'mercari', name: '不用品販売 (メルカリなど)', category: 'side-hustle', description: 'まずは家の中の不用品を売って「稼ぐ体験」をしてみましょう。スマホ一つで始められ、確実にお金になります。', isApplicable: (p) => true },
+            { id: 'web_writer', name: 'Webライター', category: 'side-hustle', description: 'パソコンがあれば始められる人気の副業。クラウドソーシングサイトで簡単な案件から挑戦し、スキルと実績を積み上げましょう。', isApplicable: (p) => true },
+            { id: 'delivery', name: 'フードデリバリー', category: 'side-hustle', description: '運動不足解消にもなり、好きな時間に働けるのが魅力。自転車やバイクがあればすぐに始められます。', isApplicable: (p) => p.age >= 18 },
+            { id: 'handmade', name: 'ハンドメイド販売', category: 'side-hustle', description: 'アクセサリー作りやイラストなど、趣味や特技を活かしてお金を稼ぐことができます。minneやCreemaで販売してみましょう。', isApplicable: (p) => true },
+        ];
+        
+        const categoryInfo = {
+            family: { color: '#f87171' }, housing: { color: '#3b82f6' }, work: { color: '#10b981' }, life: { color: '#f97316' }, region: { color: '#8b5cf6' }
+        };
+
+        const submitButton = document.getElementById('submitButton');
+        const resultsContainer = document.getElementById('results-container');
+        let myChart = null;
+
+        submitButton.addEventListener('click', () => {
+            const profile = {
+                income: parseInt(document.getElementById('income').value) || 0,
+                region: document.getElementById('region').value,
+                age: parseInt(document.getElementById('age').value) || 0,
+                spouse: document.getElementById('spouse').checked,
+                childrenCount: parseInt(document.getElementById('childrenCount').value) || 0,
+                housingLoan: document.getElementById('housingLoan').checked
+            };
+
+            const applicableSubsidies = subsidies.filter(s => s.isApplicable(profile));
+            const applicableTaxTips = taxSavingTips.filter(t => t.isApplicable(profile));
+            const applicableSavingTips = savingTips.filter(s => s.isApplicable(profile));
+            const applicableSideHustleTips = sideHustleTips.filter(h => h.isApplicable(profile));
+
+            renderResults(applicableSubsidies, applicableTaxTips, applicableSavingTips, applicableSideHustleTips);
+        });
+
+        function renderResults(subsidies, taxTips, savingTips, sideHustleTips) {
+            resultsContainer.innerHTML = ''; 
+
+            if (subsidies.length === 0 && taxTips.length === 0 && savingTips.length === 0 && sideHustleTips.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 text-center">
+                        <p class="mt-2 text-gray-600">入力された条件では、一般的なアドバイスが見つかりませんでした。しかし、お住まいの自治体独自の制度などがある可能性があります。</p>
+                    </div>`;
+                return;
+            }
+
+            // 1. 補助金セクション
+            const subsidySection = document.createElement('div');
+            subsidySection.className = 'space-y-6';
+            const subsidyHeader = document.createElement('h3');
+            subsidyHeader.className = 'text-2xl font-bold text-gray-800 border-l-4 border-indigo-500 pl-3';
+            subsidyHeader.textContent = `💰 あなたが使える補助金・助成金 (${subsidies.length}件)`;
+            subsidySection.appendChild(subsidyHeader);
+
+            if (subsidies.length > 0) {
+                 const subsidyContent = document.createElement('div');
+                 subsidyContent.className = 'grid grid-cols-1 xl:grid-cols-2 gap-6';
+                 const cardsDiv = document.createElement('div');
+                 cardsDiv.className = 'space-y-4';
+                 subsidies.forEach(s => {
+                    cardsDiv.innerHTML += `
+                        <div class="card bg-white p-5 rounded-lg shadow-sm card-${s.category}">
+                            <h4 class="text-lg font-bold text-gray-800">${s.name}</h4>
+                            <p class="mt-2 text-sm text-gray-600">${s.description}</p>
+                            <a href="${s.link}" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-800">公式サイトで詳しく見る &rarr;</a>
+                        </div>`;
+                 });
+                 subsidyContent.appendChild(cardsDiv);
+
+                 const graphDiv = document.createElement('div');
+                 graphDiv.className = 'bg-white p-6 rounded-xl shadow-lg';
+                 const totalAmount = subsidies.reduce((sum, s) => sum + s.maxAmount, 0);
+                 graphDiv.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">受給額シミュレーション</h3>
+                    <p class="text-sm text-gray-600 mb-1">概算合計金額</p>
+                    <p class="text-3xl font-bold text-indigo-600 mb-4">${totalAmount.toLocaleString()} 円</p>
+                    <canvas id="subsidyChart"></canvas>`;
+                 subsidyContent.appendChild(graphDiv);
+                 subsidySection.appendChild(subsidyContent);
+                 setTimeout(() => renderChart(subsidies), 0);
+            } else {
+                subsidySection.innerHTML += '<p class="text-gray-600 pl-4">現在、あなたに該当する一般的な補助金・助成金は見つかりませんでした。</p>';
+            }
+            resultsContainer.appendChild(subsidySection);
+            
+            // Tipsセクション用のグリッド
+            const tipsGrid = document.createElement('div');
+            tipsGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-8';
+            resultsContainer.appendChild(tipsGrid);
+
+            // 2. 節税ノウハウセクション
+            const taxCol = document.createElement('div');
+            taxCol.className = 'space-y-4';
+            taxCol.innerHTML = `<h3 class="text-2xl font-bold text-gray-800 border-l-4 border-indigo-500 pl-3">📉 節税ノウハウ</h3>`;
+            if (taxTips.length > 0) {
+                taxTips.forEach(t => {
+                    taxCol.innerHTML += `
+                        <div class="card bg-white p-5 rounded-lg shadow-sm card-${t.category}">
+                            <h4 class="text-lg font-bold text-gray-800">${t.name}</h4>
+                            <p class="mt-2 text-sm text-gray-600">${t.description}</p>
+                            ${t.link ? `<a href="${t.link}" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 text-sm font-medium text-indigo-600 hover:text-indigo-800">公式サイトで詳しく見る &rarr;</a>` : ''}
+                        </div>`;
+                });
+            } else {
+                 taxCol.innerHTML += '<p class="text-gray-600 pl-4">特におすすめの節税策は見つかりませんでした。</p>';
+            }
+            tipsGrid.appendChild(taxCol);
+            
+            // 3. 貯蓄ノウハウセクション
+            const savingCol = document.createElement('div');
+            savingCol.className = 'space-y-4';
+            savingCol.innerHTML = `<h3 class="text-2xl font-bold text-gray-800 border-l-4 border-indigo-500 pl-3">🌱 貯蓄ノウハウ</h3>`;
+            if(savingTips.length > 0) {
+                 savingTips.forEach(s => {
+                    savingCol.innerHTML += `
+                        <div class="card bg-white p-5 rounded-lg shadow-sm card-${s.category}">
+                            <h4 class="text-lg font-bold text-gray-800">${s.name}</h4>
+                            <p class="mt-2 text-sm text-gray-600">${s.description}</p>
+                        </div>`;
+                });
+            } else {
+                 savingCol.innerHTML += '<p class="text-gray-600 pl-4">特におすすめの貯蓄術は見つかりませんでした。</p>';
+            }
+            tipsGrid.appendChild(savingCol);
+
+            // 4. 副業ノウハウセクション
+            const sideHustleCol = document.createElement('div');
+            sideHustleCol.className = 'space-y-4';
+            sideHustleCol.innerHTML = `<h3 class="text-2xl font-bold text-gray-800 border-l-4 border-indigo-500 pl-3">🚀 副業ノウハウ</h3>`;
+            if(sideHustleTips.length > 0) {
+                 sideHustleTips.forEach(h => {
+                    sideHustleCol.innerHTML += `
+                        <div class="card bg-white p-5 rounded-lg shadow-sm card-${h.category}">
+                            <h4 class="text-lg font-bold text-gray-800">${h.name}</h4>
+                            <p class="mt-2 text-sm text-gray-600">${h.description}</p>
+                        </div>`;
+                });
+            } else {
+                 sideHustleCol.innerHTML += '<p class="text-gray-600 pl-4">特におすすめの副業は見つかりませんでした。</p>';
+            }
+            tipsGrid.appendChild(sideHustleCol);
+        }
+        
+        function renderChart(subsidies) {
+             if (!document.getElementById('subsidyChart')) return;
+             const ctx = document.getElementById('subsidyChart').getContext('2d');
+             if (myChart) myChart.destroy();
+             myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: subsidies.map(s => s.name),
+                    datasets: [{
+                        label: '最大受給額（概算）',
+                        data: subsidies.map(s => s.maxAmount),
+                        backgroundColor: subsidies.map(s => categoryInfo[s.category].color + 'B3'),
+                        borderColor: subsidies.map(s => categoryInfo[s.category].color),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: { x: { beginAtZero: true, ticks: { callback: (v) => v / 10000 + '万円' } } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.x.toLocaleString()}円` } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
